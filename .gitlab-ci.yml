@@ -1,0 +1,35 @@
+before_script:
+  - python --version
+  - pip install -r requirements.txt
+  - pip install .[dev]
+
+stages:
+  - Static Analysis
+  - Test python
+
+flake8:
+  image: python:3.10-alpine
+  stage: Static Analysis
+  script:
+  - flake8 --max-line-length=120 pygltflib/__init__.py
+  rules:
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+
+pytest:
+  image: python:$PYTHON_VERSION-alpine
+  stage: Test python
+  script:
+  - apk add git
+  - git clone https://github.com/KhronosGroup/glTF-Sample-Models.git
+  - pytest test_pygltflib.py
+  parallel:
+    matrix:
+      - PYTHON_VERSION: ['3.10', '3.11', '3.12', '3.13', '3.14']
+  only:
+    refs:
+      - merge_requests
+      - tags
+      - master
+    changes:
+      - "**/*.py"
+      - setup.py

@@ -1,0 +1,10 @@
+.idea
+__pycache__
+
+glTF-Sample-Models
+
+# Ignoreing virtual environment, editor, egg files
+.python-version
+.venv
+.vscode
+*.egg-info
